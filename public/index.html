@@ -41,14 +41,31 @@ input,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:17px
 #cap{margin:0;padding:0 24px 18px;text-align:center;color:var(--soft);font-size:15px}
 .hero{cursor:pointer}
 .hero .body{animation:bob 2.6s ease-in-out infinite}
+.body[data-m="기쁨"]{animation:jump 1.15s ease-in-out infinite}
+.body[data-m="슬픔"]{animation:droop 3.4s ease-in-out infinite}
+.body[data-m="놀람"]{animation:shiver .5s ease-in-out infinite}
+.enter .walk{animation:walkin 1.5s ease-out}
+.enter .leg{animation:step .3s ease-in-out 5 alternate}.enter .leg.r{animation-delay:-.3s}
+.enter .pop{animation:pop .6s 1.1s cubic-bezier(.3,1.7,.5,1) backwards}
+.enter svg{animation:page .45s ease-out}
+.say{opacity:0}.talk .say{opacity:1;animation:say .17s ease-in-out infinite alternate}.talk .mouth{opacity:0}
 .hero.hit .body{animation:hit .34s ease-out}
+.readrow{text-align:center;padding:0 24px 14px}.readrow button{background:var(--key);box-shadow:0 4px 0 var(--keyd)}
 .drift{animation:drift 3.4s ease-in-out infinite alternate}
 .twinkle{animation:tw 2.4s ease-in-out infinite alternate}
 @keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes jump{0%,100%{transform:translateY(0) scaleY(.96)}45%{transform:translateY(-46px) rotate(3deg)}}
+@keyframes droop{0%,100%{transform:translateY(5px) rotate(-3deg)}50%{transform:translateY(12px) rotate(2deg)}}
+@keyframes shiver{0%,100%{transform:rotate(-2.5deg)}50%{transform:translateY(-9px) rotate(2.5deg)}}
+@keyframes walkin{from{transform:translateX(-860px)}}
+@keyframes step{to{transform:translateY(-15px)}}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes page{from{opacity:.15;transform:translateX(5%)}}
+@keyframes say{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 @keyframes hit{40%{transform:translateY(9px) scaleY(.93)}}
 @keyframes drift{to{transform:translateY(-14px)}}
 @keyframes tw{to{opacity:.25}}
-@media (prefers-reduced-motion:reduce){.body,.drift,.twinkle{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.body,.drift,.twinkle,.walk,.leg,.pop,.enter svg{animation:none!important}}
 /* 과정 */
 #time{background:var(--paper);border-radius:18px;padding:18px 22px;overflow-x:auto}
 .tr{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;height:30px;min-width:480px;font-size:15px}
@@ -92,6 +109,7 @@ pre{white-space:pre-wrap;font:14px/1.6 "Gowun Dodum",sans-serif;background:#eef5
 <section id="book" aria-label="그림동화">
 <div id="pic"></div>
 <div class="under"><button id="prev">앞 쪽</button><p id="line"></p><button id="next">다음 쪽</button></div>
+<div class="readrow"><button id="read">읽어 주기</button></div>
 <p id="cap"></p>
 </section>
 <h2>팀이 일한 시간</h2>
@@ -136,11 +154,11 @@ function hero(o,m){
   const mouth={기쁨:'M-20 6Q0 32 20 6Z',슬픔:'M-16 20Q0 4 16 20',놀람:'M-9 14a9 11 0 1 0 18 0a9 11 0 1 0 -18 0',평온:'M-14 10Q0 21 14 10'}[m]||'M-14 10Q0 21 14 10', solid=m==='기쁨'||m==='놀람'
   const eye=x=>m==='평온'?`<path d="M${x-10} -14q10 9 20 0" fill="none" stroke="${k.f==='#fff'?'#1d2a4d':k.f}" stroke-width="6" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="-14" rx="8" ry="${m==='놀람'?13:10}" fill="#1d2a4d"/><circle cx="${x+3}" cy="-18" r="3" fill="#fff"/>`
   const arm=m==='기쁨'||m==='놀람'?-70:46
-  return `<g class="hero" transform="translate(600 432)" role="button" tabindex="0" aria-label="${esc(o.hero)} 눌러 소리 듣기"><ellipse cy="112" rx="190" ry="17" fill="#0003"/><g class="body">
-  <path d="M-80 60v44M80 60v44" stroke="${k.b}" stroke-width="16" stroke-linecap="round"/><path d="M-92 106h26M68 106h26" stroke="${k.b}" stroke-width="16" stroke-linecap="round"/>
+  return `<g class="hero" transform="translate(600 432)" role="button" tabindex="0" aria-label="${esc(o.hero)} 눌러 소리 듣기"><g class="walk"><ellipse cy="112" rx="190" ry="17" fill="#0003"/><g class="body" data-m="${m}">
+  <path class="leg" d="M-80 60v44M-92 106h26" stroke="${k.b}" stroke-width="16" stroke-linecap="round"/><path class="leg r" d="M80 60v44M68 106h26" stroke="${k.b}" stroke-width="16" stroke-linecap="round"/>
   <path d="M-178 -10q-40 ${arm*.4} -52 ${arm}M178 -10q40 ${arm*.4} 52 ${arm}" fill="none" stroke="${k.b}" stroke-width="14" stroke-linecap="round"/>
   <rect x="-184" y="-116" width="368" height="184" rx="26" fill="${k.b}"/>${keys}
-  <g transform="translate(0 38)"><rect x="-84" y="-42" width="168" height="66" rx="20" fill="#fff7e2"/>${eye(-34)}${eye(34)}<path transform="translate(0 -8)" d="${mouth}" fill="${solid?'#c4412f':'none'}" stroke="#1d2a4d" stroke-width="${solid?3:5}" stroke-linecap="round"/><circle cx="-60" cy="4" r="8" fill="#ff9d8a"/><circle cx="60" cy="4" r="8" fill="#ff9d8a"/>${m==='슬픔'?'<path d="M36 0q-8 13 0 18q9 -5 0 -18" fill="#5fb7ee"/>':''}</g></g></g>`
+  <g transform="translate(0 38)"><rect x="-84" y="-42" width="168" height="66" rx="20" fill="#fff7e2"/>${eye(-34)}${eye(34)}<g transform="translate(0 6)"><ellipse class="say" rx="15" ry="12" fill="#c4412f" stroke="#1d2a4d" stroke-width="3"/></g><path class="mouth" transform="translate(0 -8)" d="${mouth}" fill="${solid?'#c4412f':'none'}" stroke="#1d2a4d" stroke-width="${solid?3:5}" stroke-linecap="round"/><circle cx="-60" cy="4" r="8" fill="#ff9d8a"/><circle cx="60" cy="4" r="8" fill="#ff9d8a"/>${m==='슬픔'?'<path d="M36 0q-8 13 0 18q9 -5 0 -18" fill="#5fb7ee"/>':''}</g></g></g></g>`
 }
 function scene(p,o){
   const [lo,hi]=SKY[p.time]||SKY.낮, dark=p.time==='밤'
@@ -149,7 +167,7 @@ function scene(p,o){
   return `<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${esc(p.picture)}"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs><rect width="1200" height="600" fill="url(#g)"/>
   ${dark?many(34,i=>`<circle class="twinkle" style="animation-delay:-${rnd(i)*4}s" cx="${rnd(i)*1200}" cy="${rnd(i+50)*290}" r="${2+rnd(i+7)*3}" fill="#fff3c0"/>`)+'<circle cx="980" cy="105" r="52" fill="#ffe9a3"/><circle cx="1002" cy="92" r="46" fill="#26316a"/>':`<circle cx="960" cy="${p.time==='노을'?250:110}" r="56" fill="#fff0a8"/>`}
   ${place(p.place,p.time)}
-  ${friends.map((n,i)=>`<g transform="translate(${spots[i]})"><g class="drift" style="animation-delay:-${i}s"><rect x="-58" y="-60" width="116" height="104" rx="20" fill="${['#ffb14a','#6fc7a5','#ef8aa6','#8fb4f0'][i]}"/><rect x="-46" y="-52" width="92" height="76" rx="14" fill="#fff" fill-opacity=".45"/><circle cx="-17" cy="-24" r="6" fill="#1d2a4d"/><circle cx="17" cy="-24" r="6" fill="#1d2a4d"/><path d="M-10 -8q10 10 20 0" fill="none" stroke="#1d2a4d" stroke-width="4" stroke-linecap="round"/></g><text y="76" text-anchor="middle" font-family="Jua" font-size="25" fill="#fff" stroke="#1d2a4d" stroke-width="6" paint-order="stroke">${esc(n.slice(0,10))}</text></g>`).join('')}
+  ${friends.map((n,i)=>`<g transform="translate(${spots[i]})"><g class="pop"><g class="drift" style="animation-delay:-${i}s"><rect x="-58" y="-60" width="116" height="104" rx="20" fill="${['#ffb14a','#6fc7a5','#ef8aa6','#8fb4f0'][i]}"/><rect x="-46" y="-52" width="92" height="76" rx="14" fill="#fff" fill-opacity=".45"/><circle cx="-17" cy="-24" r="6" fill="#1d2a4d"/><circle cx="17" cy="-24" r="6" fill="#1d2a4d"/><path d="M-10 -8q10 10 20 0" fill="none" stroke="#1d2a4d" stroke-width="4" stroke-linecap="round"/></g><text y="76" text-anchor="middle" font-family="Jua" font-size="25" fill="#fff" stroke="#1d2a4d" stroke-width="6" paint-order="stroke">${esc(n.slice(0,10))}</text></g></g>`).join('')}
   ${p.mood==='기쁨'&&p.page===S.order.pages?[[330,210,-10],[850,190,8],[600,150,0]].map(([x,y,r],i)=>`<g transform="translate(${x} ${y}) rotate(${r})"><text class="drift" style="animation-delay:-${i}s" text-anchor="middle" font-family="Jua" font-size="44" fill="#ffd04a" stroke="#1d2a4d" stroke-width="8" paint-order="stroke">${esc(o.sound)}</text></g>`).join(''):''}
   ${hero(o,p.mood)}</svg>`
 }
@@ -161,6 +179,40 @@ function tap(){ // 키보드 소리: 짧은 '도곡' 두 번
 }
 $('#pic').onclick=e=>e.target.closest('.hero')&&tap()
 $('#pic').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.hero')){e.preventDefault();tap()}}
+
+/* 읽어 주기: 컴퓨터에 있는 한국어 목소리를 쓴다(비용 없음). 없으면 글만 천천히 나온다 */
+const pause=ms=>new Promise(r=>setTimeout(r,ms))
+function koVoice(){const v=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.startsWith('ko')&&v.localService);return ['유나','Yuna','수현','Suhyun','소라','Sora'].map(n=>v.find(x=>x.name.includes(n))).find(Boolean)||v[0]}
+function sayLine(text){
+  const slow=1300+text.length*120, v=koVoice(); if(!v)return pause(slow)
+  return new Promise(done=>{
+    const u=new SpeechSynthesisUtterance(text), t0=Date.now(); let began=false
+    Object.assign(u,{voice:v,lang:'ko-KR',pitch:1.35,rate:.95}); u.onstart=()=>began=true
+    const limit=setTimeout(()=>{speechSynthesis.cancel();done()},4000+text.length*320) // 끝났다는 신호가 안 와도 멈추지 않게
+    u.onend=u.onerror=()=>{clearTimeout(limit);began?done():pause(Math.max(0,slow-(Date.now()-t0))).then(done)}
+    sayLine.keep=u; speechSynthesis.speak(u)
+  })
+}
+let reading=0, readRun=0
+function enter(){const c=$('#pic').classList;c.remove('enter');$('#pic').getBoundingClientRect();c.add('enter')}
+function stopReading(){if(!reading)return;reading=0;window.speechSynthesis?.cancel();$('#pic').classList.remove('talk');$('#read').textContent='읽어 주기'}
+async function readBook(show,pages){
+  if(reading){stopReading();show();return}
+  const run=reading=++readRun, on=()=>reading===run; $('#read').textContent='멈추기'
+  if(at>=pages().length-1)at=0
+  for(;;at++){
+    const p=pages()[at], line=p.sentence; show(); enter(); $('#line').textContent=''
+    await pause(1450); if(!on())return
+    if(line.includes(S.order.sound)&&at===pages().length-1){tap();await pause(320);tap();await pause(320);if(!on())return}
+    $('#pic').classList.add('talk')
+    ;(async()=>{for(let i=1;i<=line.length&&on()&&pages()[at]===p;i++){$('#line').textContent=line.slice(0,i);await pause(75)}})()
+    await sayLine(line); if(!on())return
+    $('#pic').classList.remove('talk'); $('#line').textContent=line
+    await pause(700); if(!on())return
+    if(at>=pages().length-1)break
+  }
+  tap(); stopReading()
+}
 
 /* ---------- 화면 ---------- */
 const newest=n=>S.drafts.filter(d=>d.page===n&&!d.error).sort((a,b)=>b.round-a.round)[0]
@@ -174,7 +226,7 @@ function drawBook(){
   $('#pic').innerHTML=scene(p||{place:'마을',time:'밤',mood:'슬픔',characters:[],picture:'코디네이터가 이야기를 나누는 중'},S.order)
   $('#line').textContent=p?p.sentence:'코디네이터가 이야기를 나누고 있어요'
   $('#cap').textContent=(S.plan?S.plan.title+', ':'')+`${at+1}쪽 / ${n}쪽`
-  $('#prev').disabled=at===0; $('#next').disabled=at>=n-1
+  $('#prev').disabled=at===0; $('#next').disabled=at>=n-1; $('#read').disabled=!S.book
 }
 function drawTeam(){
   const tasks=S.log.map(l=>({name:l.who,start:l.start,end:l.end,c:'lead2'})), byPage={}
@@ -193,11 +245,12 @@ function drawTeam(){
     return `<article class="card"><h3>${i+1}쪽 작가 ${tag}</h3><p class="k">맡은 장면</p><p>${esc(sc.role)}</p>${ds.map((d,j)=>`<p class="k">${j?'다시 쓴 원고':'돌려준 원고'}</p><p class="draft">${d.error?esc(d.error):j<ds.length-1?`<s>${esc(d.sentence)}</s>`:esc(d.sentence)}</p>${j===0&&why?`<p class="k">점검에서 걸린 점</p><p>${why.map(w=>esc(w.text)).join('<br>')}</p>`:''}`).join('')}${ds.length?`<details><summary>받은 과제와 기록 보기</summary><pre>${esc(ds.at(-1).brief)}</pre><pre>그림 설명: ${esc(ds.at(-1).picture)}\n등장인물: ${esc((ds.at(-1).characters||[]).join(', '))}\n${ds.map(d=>`${d.round?'다시 쓰기':'처음 쓰기'}: 토큰 ${d.usage.tokens.toLocaleString()}개, ${(d.end-d.start).toFixed(1)}초`).join('\n')}</pre></details>`:''}</article>`}).join(''):''
 }
 const draw=()=>{drawBook();drawTeam()}
-$('#prev').onclick=()=>{at--;drawBook()}; $('#next').onclick=()=>{at++;drawBook()}
+$('#prev').onclick=()=>{stopReading();at--;drawBook();enter()}; $('#next').onclick=()=>{stopReading();at++;drawBook();enter()}
+$('#read').onclick=()=>readBook(drawBook,()=>S.book.pages)
 const say=(t,bad)=>{$('#say').textContent=t;$('#say').className=bad?'bad':''}
 function fill(o){for(const k of['hero','look','sound','story','pages'])$('#f').elements[k].value=o[k]}
 function pick(id){
-  if(busy)return; const o=orders.find(o=>o.id===id); fill(o); at=0
+  if(busy)return; stopReading(); const o=orders.find(o=>o.id===id); fill(o); at=0
   S=saved[id]?{...saved[id],todo:[]}:blank(o)
   document.querySelectorAll('#picks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))
   say(saved[id]?'미리 만들어 둔 책이에요. 내용을 바꾸고 새로 만들 수 있어요.':''); draw()
@@ -206,7 +259,7 @@ $('#f').onsubmit=async e=>{
   e.preventDefault(); if(busy)return
   const v=Object.fromEntries(new FormData(e.target)), pw=v.pw||''; delete v.pw; v.pages=+v.pages
   for(const k in v)if(typeof v[k]==='string'&&!(v[k]=v[k].trim()))return say('빈칸을 모두 채워 주세요.',true)
-  const old=[S,at]; busy=true; $('#go').disabled=true
+  stopReading(); const old=[S,at]; busy=true; $('#go').disabled=true
   document.querySelectorAll('#picks button').forEach(b=>{b.disabled=true;b.setAttribute('aria-pressed',false)})
   say('코디네이터가 이야기를 나누고 있어요.')
   try{

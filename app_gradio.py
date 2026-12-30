@@ -33,14 +33,15 @@ BOOK = """<!doctype html><meta charset="utf-8">
 button{font:18px "Jua",sans-serif;color:var(--ink);border:0;border-radius:11px;padding:10px 18px 12px;box-shadow:0 4px 0 var(--line);cursor:pointer}
 button:disabled{opacity:.45;cursor:default}%s #book{margin:0;box-shadow:none}
 @media(max-width:560px){#pic{aspect-ratio:4/3}.under{grid-template-columns:1fr 1fr;padding:14px}#line{grid-column:span 2;order:-1}}</style>
-<div id="book"><div id="pic"></div><div class="under"><button id="prev">앞 쪽</button><p id="line"></p><button id="next">다음 쪽</button></div><p id="cap"></p></div>
+<div id="book"><div id="pic"></div><div class="under"><button id="prev">앞 쪽</button><p id="line"></p><button id="next">다음 쪽</button></div><div class="readrow"><button id="read">읽어 주기</button></div><p id="cap"></p></div>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const S=%s; let at=0
 %s
 function draw(){const p=S.pages[at],n=S.pages.length;$('#pic').innerHTML=scene(p,S.order);$('#line').textContent=p.sentence
 $('#cap').textContent=`${S.title}, ${at+1}쪽 / ${n}쪽`;$('#prev').disabled=at===0;$('#next').disabled=at===n-1}
-$('#prev').onclick=()=>{at--;draw()};$('#next').onclick=()=>{at++;draw()};draw()
+$('#prev').onclick=()=>{stopReading();at--;draw();enter()};$('#next').onclick=()=>{stopReading();at++;draw();enter()}
+$('#read').onclick=()=>readBook(draw,()=>S.pages);$('#read').parentNode.hidden=!S.pages[0].page;draw();enter()
 </script>"""
 
 
@@ -54,7 +55,7 @@ def book_view(s):
     data = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     page = BOOK % (DRAW_CSS[0], DRAW_CSS[1], data, DRAW_JS)
     # sandbox: 그림 상자 안의 코드는 바깥 화면(암호 칸)에 손댈 수 없다
-    return f'<iframe class="storybook" title="그림동화" sandbox="allow-scripts" srcdoc="{escape(page)}"></iframe>'
+    return f'<div class="bookbox"><iframe class="storybook" title="그림동화" sandbox="allow-scripts" srcdoc="{escape(page)}"></iframe></div>'
 
 
 def time_view(s):
@@ -133,7 +134,7 @@ def make(hero, look, sound, story, pages, password):
                 yield note, gr.skip(), *rest
         s["usage"] = total([d["usage"] for d in s["drafts"]] + [x["usage"] for x in s["log"]])
         s["sec"] = s["log"][-1]["end"]
-        yield everything(s, "책이 완성됐어요. 주인공을 누르면 소리가 나요.")
+        yield everything(s, "책이 완성됐어요. '읽어 주기'를 누르면 이야기를 들려줘요.")
     except HTTPException as e:
         raise gr.Error(e.detail) from None
     except RuntimeError as e:
@@ -146,7 +147,8 @@ def make(hero, look, sound, story, pages, password):
 
 
 CSS = """
-.storybook{width:100%;aspect-ratio:1.4;border:0;border-radius:16px;background:#fff;display:block}
+.bookbox{container-type:inline-size}
+.storybook{width:100%;height:calc(50cqw + 230px);border:0;border-radius:16px;background:#fff;display:block}
 .bars .row{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;height:30px}
 .bars .track{position:relative;height:16px;border-radius:5px;background:#eaf2f7}
 .bars i{position:absolute;top:0;height:16px;min-width:4px;border-radius:5px;background:#6a57c8}
@@ -154,7 +156,7 @@ CSS = """
 .bars em{position:absolute;top:-4px;margin-left:7px;font-style:normal;font-size:14px;white-space:nowrap;color:#5b688c}
 pre{white-space:pre-wrap;font-family:inherit}summary{cursor:pointer;padding:4px 0}
 footer{display:none!important}
-@media(max-width:560px){.storybook{aspect-ratio:auto;height:500px}.bars .row{grid-template-columns:84px 1fr}}
+@media(max-width:560px){.storybook{height:calc(75cqw + 290px)}.bars .row{grid-template-columns:84px 1fr}}
 """
 THEME = gr.themes.Soft(primary_hue="indigo", secondary_hue="amber", neutral_hue="slate",
                        font=[gr.themes.GoogleFont("Gowun Dodum"), "sans-serif"],
