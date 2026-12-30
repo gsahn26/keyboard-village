@@ -44,7 +44,7 @@ def ask(system, text, shape, max_tokens=8000):
             model=MODEL, max_tokens=max_tokens, system=system, output_format=shape,
             output_config={"effort": EFFORT}, messages=[{"role": "user", "content": text}], **extra)
     except anthropic.AuthenticationError:
-        raise RuntimeError("Claude 키가 맞지 않아요.") from None
+        raise RuntimeError("Claude 키가 맞지 않거나 기간이 끝났어요. 미리 만든 책은 볼 수 있어요.") from None
     except anthropic.RateLimitError:
         raise RuntimeError("잠깐 사이에 Claude를 너무 많이 불렀어요. 조금 뒤에 다시 해 주세요.") from None
     except anthropic.APIStatusError as e:

@@ -18,7 +18,8 @@ from llm import HERE, MODEL, setting, total
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 DEPLOYED = bool(os.environ.get("RENDER"))
-DAILY_BOOKS = 60                   # 암호가 새어도 하루 비용이 커지지 않게 막는다
+PASSWORD_ON = False                # True로 바꾸면 VILLAGE_PASSWORD를 아는 사람만 새 책을 만든다
+DAILY_BOOKS = 60                   # 누가 많이 만들어도 하루 비용이 커지지 않게 막는다
 seats = threading.Semaphore(2)     # 동시에 만드는 책 수
 lock, made = threading.Lock(), {"day": "", "books": 0, "wrong": []}
 
@@ -32,6 +33,8 @@ class Order(BaseModel):
 
 
 def check_password(given):
+    if not PASSWORD_ON:
+        return
     want = setting("VILLAGE_PASSWORD")
     if not want and not DEPLOYED:
         return
@@ -99,7 +102,7 @@ def start():
         for r in json.loads(file.read_text(encoding="utf-8")):
             if r["who"] == "팀":
                 saved[r["input"]] = {k: r["state"][k] for k in ("order", "plan", "drafts", "reviews", "log", "book", "usage", "sec")}
-    return {"orders": orders, "saved": saved, "model": MODEL, "locked": DEPLOYED or bool(setting("VILLAGE_PASSWORD"))}
+    return {"orders": orders, "saved": saved, "model": MODEL, "locked": PASSWORD_ON and (DEPLOYED or bool(setting("VILLAGE_PASSWORD")))}
 
 
 @app.get("/healthz")

@@ -12,5 +12,5 @@ services:
         value: 3.12.8
       - key: ANTHROPIC_API_KEY   # 값은 Render 화면에서 직접 넣는다
         sync: false
-      - key: VILLAGE_PASSWORD    # 8자 이상. 없으면 책 만들기가 닫혀 있다
+      - key: VILLAGE_PASSWORD    # app.py의 PASSWORD_ON이 True일 때만 쓴다. 8자 이상
         sync: false
