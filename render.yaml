@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: keyboard-village
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: ANTHROPIC_API_KEY   # 값은 Render 화면에서 직접 넣는다
+        sync: false
+      - key: VILLAGE_PASSWORD    # 8자 이상. 없으면 책 만들기가 닫혀 있다
+        sync: false
