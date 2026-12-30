@@ -142,39 +142,87 @@ function place(p,t){
   return `${many(7,i=>`<g class="drift" style="animation-delay:-${i*.7}s" fill="#fff" opacity="${night?.45:.92}"><ellipse cx="${60+i*185}" cy="${470+(i%2)*50}" rx="135" ry="54"/><ellipse cx="${110+i*185}" cy="${435+(i%2)*50}" rx="72" ry="48"/></g>`)}`
 }
 function caps(look){
-  if(/블루|파란|파랑|사무라이/.test(look))return{c:['#2f62c9','#e9f0ff','#1f3f93'],b:'#17264f',f:'#fff'}
   if(/도자기|백자|청자/.test(look))return{c:['#fbfaf4','#dfeaf4','#f3f1e6'],b:'#3c6fa8',f:'#274b78'}
+  if(/블루|파란|파랑|사무라이/.test(look))return{c:['#2f62c9','#e9f0ff','#1f3f93'],b:'#17264f',f:'#fff'}
+  if(/일본어|PBT/i.test(look))return{c:['#f6ead2','#fffaf0','#e2cda6'],b:'#5a4632',f:'#3b2d20'}
   if(/분홍|벚꽃|핑크/.test(look))return{c:['#ffc4d3','#fff','#f58fac'],b:'#a94a6c',f:'#7a2c4b'}
   if(/초록|나무|숲/.test(look))return{c:['#a9d8a0','#fff7df','#6db27a'],b:'#3f6b48',f:'#234a30'}
   return{c:['#d8d0f5','#fff','#b5a8ea'],b:'#594a9c',f:'#3a2f73'}
 }
-function hero(o,m){
-  const k=caps(o.look), rows=[8,8,7]
-  const keys=rows.map((n,r)=>many(n,i=>{const w=(330-(n-1)*7)/n;return `<rect x="${-165+i*(w+7)}" y="${-98+r*42}" width="${w}" height="35" rx="7" fill="${k.c[(i*3+r*2+(i>>1))%3]}" stroke="#0002" stroke-width="2"/>`})).join('')
+const EYE='#1d2a4d', BLUSH='#ff9d8a'
+function face(m,k,plate){
   const mouth={기쁨:'M-20 6Q0 32 20 6Z',슬픔:'M-16 20Q0 4 16 20',놀람:'M-9 14a9 11 0 1 0 18 0a9 11 0 1 0 -18 0',평온:'M-14 10Q0 21 14 10'}[m]||'M-14 10Q0 21 14 10', solid=m==='기쁨'||m==='놀람'
-  const eye=x=>m==='평온'?`<path d="M${x-10} -14q10 9 20 0" fill="none" stroke="${k.f==='#fff'?'#1d2a4d':k.f}" stroke-width="6" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="-14" rx="8" ry="${m==='놀람'?13:10}" fill="#1d2a4d"/><circle cx="${x+3}" cy="-18" r="3" fill="#fff"/>`
-  const arm=m==='기쁨'||m==='놀람'?-70:46
-  return `<g class="hero" transform="translate(600 432)" role="button" tabindex="0" aria-label="${esc(o.hero)} 눌러 소리 듣기"><g class="walk"><ellipse cy="112" rx="190" ry="17" fill="#0003"/><g class="body" data-m="${m}">
-  <path class="leg" d="M-80 60v44M-92 106h26" stroke="${k.b}" stroke-width="16" stroke-linecap="round"/><path class="leg r" d="M80 60v44M68 106h26" stroke="${k.b}" stroke-width="16" stroke-linecap="round"/>
-  <path d="M-178 -10q-40 ${arm*.4} -52 ${arm}M178 -10q40 ${arm*.4} 52 ${arm}" fill="none" stroke="${k.b}" stroke-width="14" stroke-linecap="round"/>
-  <rect x="-184" y="-116" width="368" height="184" rx="26" fill="${k.b}"/>${keys}
-  <g transform="translate(0 38)"><rect x="-84" y="-42" width="168" height="66" rx="20" fill="#fff7e2"/>${eye(-34)}${eye(34)}<g transform="translate(0 6)"><ellipse class="say" rx="15" ry="12" fill="#c4412f" stroke="#1d2a4d" stroke-width="3"/></g><path class="mouth" transform="translate(0 -8)" d="${mouth}" fill="${solid?'#c4412f':'none'}" stroke="#1d2a4d" stroke-width="${solid?3:5}" stroke-linecap="round"/><circle cx="-60" cy="4" r="8" fill="#ff9d8a"/><circle cx="60" cy="4" r="8" fill="#ff9d8a"/>${m==='슬픔'?'<path d="M36 0q-8 13 0 18q9 -5 0 -18" fill="#5fb7ee"/>':''}</g></g></g></g>`
+  const eye=x=>m==='평온'?`<path d="M${x-10} -14q10 9 20 0" fill="none" stroke="${k.f==='#fff'?EYE:k.f}" stroke-width="6" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="-14" rx="8" ry="${m==='놀람'?13:10}" fill="${EYE}"/><circle cx="${x+3}" cy="-18" r="3" fill="#fff"/>`
+  return `${plate?'<rect x="-84" y="-42" width="168" height="66" rx="20" fill="#fff7e2"/>':''}${eye(-34)}${eye(34)}<g transform="translate(0 6)"><ellipse class="say" rx="15" ry="12" fill="#c4412f" stroke="${EYE}" stroke-width="3"/></g><path class="mouth" transform="translate(0 -8)" d="${mouth}" fill="${solid?'#c4412f':'none'}" stroke="${EYE}" stroke-width="${solid?3:5}" stroke-linecap="round"/><circle cx="-60" cy="4" r="8" fill="${BLUSH}"/><circle cx="60" cy="4" r="8" fill="${BLUSH}"/>${m==='슬픔'?'<path d="M36 0q-8 13 0 18q9 -5 0 -18" fill="#5fb7ee"/>':''}`
+}
+const armOf=m=>m==='기쁨'||m==='놀람'?-70:46
+const heroBox=(o,m,shadow,inside)=>`<g class="hero" transform="translate(600 432)" role="button" tabindex="0" aria-label="${esc(o.hero)} 눌러 소리 듣기"><g class="walk"><ellipse cy="112" rx="${shadow}" ry="17" fill="#0003"/><g class="body" data-m="${m}">${inside}</g></g></g>`
+const legs=(c,x)=>`<path class="leg" d="M${-x} 60v44M${-x-12} 106h26" stroke="${c}" stroke-width="16" stroke-linecap="round"/><path class="leg r" d="M${x} 60v44M${x-12} 106h26" stroke="${c}" stroke-width="16" stroke-linecap="round"/>`
+const arms=(c,x,y,a)=>`<path d="M${-x} ${y}q-40 ${a*.4} -52 ${a}M${x} ${y}q40 ${a*.4} 52 ${a}" fill="none" stroke="${c}" stroke-width="14" stroke-linecap="round"/>`
+/* 키보드 한 대. house를 주면 찾아낸 하우징의 재질로 몸통을 그린다 */
+function hero(o,m,house){
+  const k=caps(o.look), rows=[8,8,7], h=house&&CASE[house]
+  const keys=rows.map((n,r)=>many(n,i=>{const w=(330-(n-1)*7)/n;return `<rect x="${-165+i*(w+7)}" y="${-98+r*42}" width="${w}" height="35" rx="7" fill="${k.c[(i*3+r*2+(i>>1))%3]}" stroke="#0002" stroke-width="2"/>`})).join('')
+  return heroBox(o,m,190,`${legs(k.b,80)}${arms(k.b,178,-10,armOf(m))}
+  <rect x="-184" y="-116" width="368" height="184" rx="26" fill="${h?h.fill:k.b}" ${h?`stroke="${h.line}" stroke-width="7"`:''}/>${h?h.grain(-172,-104,344,160):''}${keys}
+  <g transform="translate(0 38)">${face(m,k,true)}</g>`)
+}
+
+/* ---- 키캡 하나가 스위치와 하우징을 찾아가는 이야기 ---- */
+const CASE={
+  나무:{fill:'#c98a4e',line:'#8a5527',grain:(x,y,w,h)=>many(4,i=>`<path d="M${x+8} ${y+h*(i+.5)/4}q${w*.25} ${i%2?-9:9} ${w*.5} 0t${w*.5-16} 0" fill="none" stroke="#8a5527" stroke-opacity=".45" stroke-width="4"/>`)},
+  금속:{fill:'#b4c0cd',line:'#6d7c8f',grain:(x,y,w,h)=>`<path d="M${x+w*.12} ${y+4}h${w*.2}l${-w*.14} ${h-8}h${-w*.13}z" fill="#fff" opacity=".5"/>${[[8,8],[w-8,8],[8,h-8],[w-8,h-8]].map(([a,b])=>`<circle cx="${x+a}" cy="${y+b}" r="5" fill="#6d7c8f"/>`).join('')}`},
+  투명:{fill:'#c9f0fb99',line:'#5fb4d0',grain:(x,y,w,h)=>`<path d="M${x+14} ${y+h-14}V${y+18}q0 -8 8 -8h${w*.3}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path class="twinkle" d="M${x+w-24} ${y+10}l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#fff"/>`}
+}
+const caseOf=t=>/나무|원목/.test(t)?'나무':/투명|비치|유리|아크릴/.test(t)?'투명':'금속'
+const isTrip=o=>/키캡/.test(o.look)&&/스위치/.test(o.story)&&/하우징/.test(o.story)
+const nick=n=>n.replace(/^.*(스위치|하우징)\s+/,'')
+const kindOf=(n,o)=>/하우징/.test(n)||o.story.includes('하우징 '+nick(n))?'하우징':/스위치/.test(n)||o.story.includes('스위치 '+nick(n))?'스위치':''
+/* 이야기에서 마지막에 나오는 스위치가 딱 맞는 짝이다. 만난 다음 쪽부터 한 몸으로 그린다 */
+function trip(p,o){
+  const all=S.pages||S.book?.pages||[], seen={}
+  all.forEach(q=>(q.characters||[]).forEach(n=>{const k=kindOf(n,o);if(k)(seen[k]??={})[nick(n)]??=q.page}))
+  const mate=k=>Object.keys(seen[k]||{}).sort((a,b)=>o.story.lastIndexOf(b)-o.story.lastIndexOf(a))[0]
+  const sw=mate('스위치'), ho=mate('하우징'), last=all.length>0&&p.page===all.length
+  return{sw,ho,onSwitch:!!sw&&p.page>seen.스위치[sw],whole:last||!!ho&&p.page>seen.하우징[ho]}
+}
+function capHero(o,m,sw){
+  const k=caps(o.look), pot=/도자기|백자|청자/.test(o.look), sam=/사무라이/.test(o.look), jp=/일본어|PBT/i.test(o.look), up=sw?-34:0
+  const flower=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#3c6fa8">${many(5,i=>`<ellipse cy="-12" rx="7" ry="11" transform="rotate(${i*72})"/>`)}<circle r="5" fill="#ffd04a"/></g>`
+  const deco=pot?`${flower(-88,34,1)}${flower(92,20,.8)}<path d="M-66 44q26 16 52 2M70 30q-22 18 -46 14" fill="none" stroke="#3c6fa8" stroke-width="4" stroke-linecap="round"/>`
+    :sam?`<path d="M0 -112Q-26 -168 -92 -178Q-62 -140 -34 -106ZM0 -112Q26 -168 92 -178Q62 -140 34 -106Z" fill="#ffd04a" stroke="#a87412" stroke-width="4" stroke-linejoin="round"/><circle cy="-112" r="17" fill="#e5533d" stroke="#a87412" stroke-width="4"/><path d="M-104 40h40M64 40h40" stroke="#ffd04a" stroke-width="7" stroke-linecap="round"/>`
+    :jp?`<text x="-58" y="-56" font-family="sans-serif" font-weight="700" font-size="38" fill="${k.b}" text-anchor="middle">さ</text><circle cx="58" cy="-70" r="11" fill="#d9483b"/>${many(16,i=>`<circle cx="${-100+rnd(i)*200}" cy="${8+rnd(i+20)*44}" r="2.5" fill="${k.b}" opacity=".25"/>`)}`:''
+  const shine=jp?'':`<path d="M-62 -82q-14 4 -17 24l-5 30" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity="${pot?1:.75}"/>`
+  return heroBox(o,m,sw?150:140,`${legs(k.b,46)}${sw?`<g transform="translate(0 42)">${switchBody('#e5533d')}</g>`:''}
+  <g transform="translate(0 ${up})">${arms(k.b,112,0,armOf(m))}
+  <path d="M-86 -106Q0 -118 86 -106Q100 -104 104 -88L128 50Q130 68 110 68H-110Q-130 68 -128 50L-104 -88Q-100 -104 -86 -106Z" fill="${k.c[2]}" stroke="${k.b}" stroke-width="5"/>
+  <path d="M-72 -94Q0 -102 72 -94Q84 -92 86 -80L94 0Q95 16 80 17Q0 26 -80 17Q-95 16 -94 0L-86 -80Q-84 -92 -72 -94Z" fill="${k.c[0]}"/>${shine}${deco}
+  <g transform="translate(0 -20)">${face(m,k,sam)}</g></g>`)
+}
+const switchBody=c=>`<path d="M-15 -52h30v16h-30z" fill="${c}"/><path d="M-50 -38h100l12 40h-124z" fill="#f4f7fb" stroke="${EYE}" stroke-width="4" stroke-linejoin="round"/><path d="M-62 2h124v26q0 10 -10 10h-104q-10 0 -10 -10z" fill="#3b4668" stroke="${EYE}" stroke-width="4"/>`
+const tinyFace=(y,c=EYE)=>`<circle cx="-17" cy="${y}" r="6" fill="${c}"/><circle cx="17" cy="${y}" r="6" fill="${c}"/><path d="M-10 ${y+15}q10 10 20 0" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`
+function mateArt(n,o,good){
+  if(kindOf(n,o)==='하우징'){const c=CASE[caseOf(o.story+n)];return `<g transform="translate(0 -18) scale(1.6)"><rect x="-80" y="-62" width="160" height="98" rx="16" fill="${c.fill}" stroke="${c.line}" stroke-width="6"/>${c.grain(-76,-58,152,90)}<rect x="-62" y="-48" width="124" height="30" rx="7" fill="${EYE}" opacity=".55"/>${tinyFace(-2)}</g>`}
+  const c=good?'#e5533d':'#7d8aa8'
+  return `<g transform="translate(0 -18) scale(1.6)"><path d="M-6 -72h12v9h9v12h-9v9h-12v-9h-9v-12h9z" fill="${c}"/><g transform="translate(0 -6)">${switchBody(c)}</g>${tinyFace(-28)}<path d="M-26 32v12M0 32v12M26 32v12" stroke="#c9974a" stroke-width="6" stroke-linecap="round"/></g>`
 }
 function scene(p,o){
   const [lo,hi]=SKY[p.time]||SKY.낮, dark=p.time==='밤'
-  const friends=(p.characters||[]).filter(n=>n!==o.hero).slice(0,4)
-  const spots=[[190,480],[1010,480],[320,540],[880,540]]
+  const t=isTrip(o)&&trip(p,o), friends=(p.characters||[]).filter(n=>n!==o.hero&&!(t&&(t.onSwitch||t.whole)&&nick(n)===t.sw)&&!(t&&t.whole&&kindOf(n,o))).slice(0,4)
+  const spots=t?[[290,470],[910,470],[330,560],[870,560]]:[[190,480],[1010,480],[320,540],[880,540]]
   return `<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${esc(p.picture)}"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs><rect width="1200" height="600" fill="url(#g)"/>
   ${dark?many(34,i=>`<circle class="twinkle" style="animation-delay:-${rnd(i)*4}s" cx="${rnd(i)*1200}" cy="${rnd(i+50)*290}" r="${2+rnd(i+7)*3}" fill="#fff3c0"/>`)+'<circle cx="980" cy="105" r="52" fill="#ffe9a3"/><circle cx="1002" cy="92" r="46" fill="#26316a"/>':`<circle cx="960" cy="${p.time==='노을'?250:110}" r="56" fill="#fff0a8"/>`}
   ${place(p.place,p.time)}
-  ${friends.map((n,i)=>`<g transform="translate(${spots[i]})"><g class="pop"><g class="drift" style="animation-delay:-${i}s"><rect x="-58" y="-60" width="116" height="104" rx="20" fill="${['#ffb14a','#6fc7a5','#ef8aa6','#8fb4f0'][i]}"/><rect x="-46" y="-52" width="92" height="76" rx="14" fill="#fff" fill-opacity=".45"/><circle cx="-17" cy="-24" r="6" fill="#1d2a4d"/><circle cx="17" cy="-24" r="6" fill="#1d2a4d"/><path d="M-10 -8q10 10 20 0" fill="none" stroke="#1d2a4d" stroke-width="4" stroke-linecap="round"/></g><text y="76" text-anchor="middle" font-family="Jua" font-size="25" fill="#fff" stroke="#1d2a4d" stroke-width="6" paint-order="stroke">${esc(n.slice(0,10))}</text></g></g>`).join('')}
+  ${friends.map((n,i)=>`<g transform="translate(${spots[i]})"><g class="pop"><g class="drift" style="animation-delay:-${i}s">${t&&kindOf(n,o)?mateArt(n,o,nick(n)===t.sw):`<rect x="-58" y="-60" width="116" height="104" rx="20" fill="${['#ffb14a','#6fc7a5','#ef8aa6','#8fb4f0'][i]}"/><rect x="-46" y="-52" width="92" height="76" rx="14" fill="#fff" fill-opacity=".45"/><circle cx="-17" cy="-24" r="6" fill="#1d2a4d"/><circle cx="17" cy="-24" r="6" fill="#1d2a4d"/><path d="M-10 -8q10 10 20 0" fill="none" stroke="#1d2a4d" stroke-width="4" stroke-linecap="round"/>`}</g><text y="76" text-anchor="middle" font-family="Jua" font-size="25" fill="#fff" stroke="#1d2a4d" stroke-width="6" paint-order="stroke">${esc(n.slice(0,10))}</text></g></g>`).join('')}
   ${p.mood==='기쁨'&&p.page===S.order.pages?[[330,210,-10],[850,190,8],[600,150,0]].map(([x,y,r],i)=>`<g transform="translate(${x} ${y}) rotate(${r})"><text class="drift" style="animation-delay:-${i}s" text-anchor="middle" font-family="Jua" font-size="44" fill="#ffd04a" stroke="#1d2a4d" stroke-width="8" paint-order="stroke">${esc(o.sound)}</text></g>`).join(''):''}
-  ${hero(o,p.mood)}</svg>`
+  ${t&&t.whole?many(22,i=>`<rect class="twinkle" style="animation-delay:-${rnd(i)*3}s" x="${210+i*36}" y="${150+rnd(i+30)*190}" width="13" height="13" rx="3" fill="${['#ffd04a','#e5533d','#7fe0d0','#fff'][i%4]}"/>`):''}
+  ${t?t.whole?hero(o,p.mood,caseOf(o.story)):capHero(o,p.mood,t.onSwitch):hero(o,p.mood)}</svg>`
 }
 let ac
-function tap(){ // 키보드 소리: 짧은 '도곡' 두 번
+function tap(){ // 키보드 소리: 짧은 '도곡' 두 번. 재질에 따라 높이가 다르다
+  const look=S?.order?.look||'', hi=/도자기/.test(look)?1.7:/PBT/i.test(look)?.75:1
   ac??=new (window.AudioContext||webkitAudioContext)(); ac.resume()
-  ;[0,.11].forEach((d,i)=>{const t=ac.currentTime+d,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(i?250:340,t);o.frequency.exponentialRampToValueAtTime(110,t+.07);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)})
+  ;[0,.11].forEach((d,i)=>{const t=ac.currentTime+d,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime((i?250:340)*hi,t);o.frequency.exponentialRampToValueAtTime(110*hi,t+.07);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)})
   const h=$('.hero'); if(h){h.classList.remove('hit');h.getBoundingClientRect();h.classList.add('hit');setTimeout(()=>h.classList.remove('hit'),340)}
 }
 $('#pic').onclick=e=>e.target.closest('.hero')&&tap()
@@ -284,7 +332,7 @@ $('#f').onsubmit=async e=>{
 }
 $('#f').elements.pages.innerHTML=many(7,i=>`<option value="${i+4}">${i+4}쪽</option>`)
 fetch('/api/start').then(r=>r.json()).then(d=>{orders=d.orders;saved=d.saved;$('#pw').hidden=!d.locked
-  $('#picks').innerHTML=orders.map(o=>`<button type="button" data-id="${o.id}">${esc(o.hero)}의 ${o.pages}쪽 동화</button>`).join('')
+  $('#picks').innerHTML=orders.map(o=>`<button type="button" data-id="${o.id}">${esc(o.label||`${o.hero}의 ${o.pages}쪽 동화`)}</button>`).join('')
   $('#picks').onclick=e=>e.target.dataset.id&&pick(e.target.dataset.id); pick(orders[0].id)}).catch(()=>say('화면을 불러오지 못했어요. 새로고침해 주세요.',true))
 </script>
 </body>

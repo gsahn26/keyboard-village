@@ -95,9 +95,10 @@ def make_book(order: Order, x_password: str = Header("")):
 
 @app.get("/api/start")
 def start():
-    """입력 예시와, 비교 실험 때 만든 책(저장된 결과)."""
-    orders = json.loads((HERE / "data/inputs.json").read_text(encoding="utf-8"))
-    saved, file = {}, HERE / "output/runs.json"
+    """키캡 이야기와 비교 실험에 쓴 이야기, 그리고 미리 만든 책(저장된 결과)."""
+    orders = [o for f in ("stories", "inputs") for o in json.loads((HERE / f"data/{f}.json").read_text(encoding="utf-8"))]
+    books, file = HERE / "output/books.json", HERE / "output/runs.json"
+    saved = json.loads(books.read_text(encoding="utf-8")) if books.exists() else {}
     if file.exists():
         for r in json.loads(file.read_text(encoding="utf-8")):
             if r["who"] == "팀":

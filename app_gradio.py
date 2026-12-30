@@ -166,8 +166,8 @@ ORDERS, SAVED = info["orders"], info["saved"]
 FIELDS = ("hero", "look", "sound", "story", "pages")
 
 
-def show_saved(hero):
-    o = next(o for o in ORDERS if o["hero"] == hero)
+def show_saved(book_id):
+    o = next(o for o in ORDERS if o["id"] == book_id)
     return *(o[k] for k in FIELDS), *everything(SAVED[o["id"]], "미리 만들어 둔 책이에요.")
 
 
@@ -175,7 +175,8 @@ with gr.Blocks(title="소리를 잃어버린 키보드 마을") as demo:
     gr.Markdown("# 소리를 잃어버린 키보드 마을\n주인공과 이야기를 적으면 코디네이터가 장면을 나누고, 작가들이 한 쪽씩 동시에 써서 그림동화 한 권을 만들어요.")
     with gr.Row():
         with gr.Column(scale=1, min_width=300):
-            pick = gr.Radio([o["hero"] for o in ORDERS if o["id"] in SAVED], value=ORDERS[0]["hero"], label="미리 만든 책 보기")
+            pick = gr.Radio([(o.get("label") or f"{o['hero']}의 {o['pages']}쪽 동화", o["id"]) for o in ORDERS if o["id"] in SAVED],
+                            value=next(o["id"] for o in ORDERS if o["id"] in SAVED), label="주인공 고르기 (미리 만든 책)")
             hero = gr.Textbox(label="주인공 이름", max_length=12)
             look = gr.Textbox(label="생김새", max_length=40)
             sound = gr.Textbox(label="잃어버린 소리", max_length=20)

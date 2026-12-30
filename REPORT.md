@@ -12,6 +12,7 @@ cp .env.example .env            # ANTHROPIC_API_KEY를 채운다
 .venv/bin/python app.py         # 동화책 화면 http://127.0.0.1:8780
 .venv/bin/python app_gradio.py  # Gradio 화면 http://127.0.0.1:8790
 .venv/bin/python compare.py     # 비교 실험 (Claude를 60번쯤 부름, 약 0.03달러)
+.venv/bin/python make_books.py # 키캡 이야기 책 만들기 (한 권에 Claude를 10번쯤 부름)
 .venv/bin/python test_team.py   # 상한과 점검 시험 (Claude를 부르지 않음)
 ```
 
@@ -134,6 +135,10 @@ graph LR
 두 번째는 Gradio 화면이다([app_gradio.py](app_gradio.py)). 처음 써 보는 도구라 같은 팀에 화면만 바꿔 붙여 봤다. 에이전트 코드는 한 줄도 고치지 않았고, 작가별 원고를 표로 한눈에 비교하기는 이쪽이 편했다. 대신 동화책 그림은 Gradio에 없는 모양이라 첫 화면의 그림 코드를 가져와 넣었다. 배포에는 이 화면을 쓴다([render.yaml](render.yaml)).
 
 ![Gradio 화면](output/screen-4-gradio.jpg)
+
+**비교 실험 뒤에 더한 이야기:** 도자기, 블루 사무라이 ABS, PBT 일본어 키캡이 저마다 맞는 스위치와 하우징을 찾아 키보드 한 대가 되는 이야기 세 권이다([data/stories.json](data/stories.json), [make_books.py](make_books.py)). 팀 코드(`graph.py`)는 고치지 않고 입력과 그림만 더했다. 위 4번의 비교 수치에는 들어 있지 않다.
+
+![스위치와 하우징을 찾아 완성된 찰진이](output/screen-5-keycap.jpg)
 
 **공들인 부분**
 
