@@ -9,7 +9,8 @@
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env            # ANTHROPIC_API_KEY를 채운다
-.venv/bin/python app.py         # http://127.0.0.1:8780
+.venv/bin/python app.py         # 동화책 화면 http://127.0.0.1:8780
+.venv/bin/python app_gradio.py  # Gradio 화면 http://127.0.0.1:8790
 .venv/bin/python compare.py     # 비교 실험 (Claude를 60번쯤 부름, 약 0.03달러)
 .venv/bin/python test_team.py   # 상한과 점검 시험 (Claude를 부르지 않음)
 ```
@@ -124,11 +125,15 @@ graph LR
 
 ## 5. 데모와 회고
 
-화면은 FastAPI와 HTML 한 장으로 만들었다. 팀이 일하는 대로 진행 상황이 들어온다. 문장 아래에 시간 막대, 코디네이터가 나눈 이야기, 워커마다 받은 과제와 돌려준 원고가 차례로 나온다. 다시 맡긴 쪽에는 처음 원고, 걸린 점, 다시 쓴 원고가 함께 보여서 어느 워커에서 생긴 문제인지 알 수 있다.
+화면은 두 가지다. 먼저 만든 것은 FastAPI와 HTML 한 장으로 된 동화책 화면이다([app.py](app.py)). 팀이 일하는 대로 진행 상황이 들어온다. 문장 아래에 시간 막대, 코디네이터가 나눈 이야기, 워커마다 받은 과제와 돌려준 원고가 차례로 나온다. 다시 맡긴 쪽에는 처음 원고, 걸린 점, 다시 쓴 원고가 함께 보여서 어느 워커에서 생긴 문제인지 알 수 있다.
 
 ![동시에 일한 시간](output/screen-2-time.jpg)
 
 ![워커마다 받은 과제와 돌려준 원고](output/screen-3-workers.jpg)
+
+두 번째는 Gradio 화면이다([app_gradio.py](app_gradio.py)). 처음 써 보는 도구라 같은 팀에 화면만 바꿔 붙여 봤다. 에이전트 코드는 한 줄도 고치지 않았고, 작가별 원고를 표로 한눈에 비교하기는 이쪽이 편했다. 대신 동화책 그림은 Gradio에 없는 모양이라 첫 화면의 그림 코드를 가져와 넣었다. 배포에는 이 화면을 쓴다([render.yaml](render.yaml)).
+
+![Gradio 화면](output/screen-4-gradio.jpg)
 
 **공들인 부분**
 
