@@ -2,6 +2,7 @@
 
 내 컴퓨터:  python app_gradio.py  →  http://127.0.0.1:8790
 """
+import base64
 import json
 import os
 from html import escape
@@ -27,6 +28,8 @@ def between(first, last):
 DRAW_JS = between("/* ---------- 그림 ---------- */", "/* ---------- 화면 ---------- */")
 DRAW_CSS = between(":root{", "}") , between("/* 책 */", "/* 과정 */")
 
+ART = "data:image/webp;base64," + base64.b64encode((HERE / "public/art.webp").read_bytes()).decode()
+
 BOOK = """<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>:root{%s}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:17px/1.6 "Gowun Dodum",sans-serif;word-break:keep-all}
@@ -36,9 +39,10 @@ button:disabled{opacity:.45;cursor:default}%s #book{margin:0;box-shadow:none}
 <div id="book"><div id="pic"></div><div class="under"><button id="prev">앞 쪽</button><p id="line"></p><button id="next">다음 쪽</button></div><div class="readrow"><button id="read">읽어 주기</button></div><p id="cap"></p></div>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const S=%s; let at=0
+const ART='%s', S=%s; let at=S.order.build?-1:0
 %s
-function draw(){const p=S.pages[at],n=S.pages.length,card=S.order.build?1:0;$('#prev').disabled=at===0;$('#next').disabled=at===n-1+card
+function draw(){const p=S.pages[at],n=S.pages.length,card=S.order.build?1:0;$('#prev').disabled=at===-card;$('#next').disabled=at===n-1+card
+if(at<0){$('#pic').innerHTML=coverPic();$('#line').textContent=S.title;$('#cap').textContent='표지';return}
 if(at===n){$('#pic').innerHTML=buildCard(S.order);$('#line').textContent=cardLine(S.order);$('#cap').textContent=CARD_NOTE;return}
 $('#pic').innerHTML=scene(p,S.order);$('#line').textContent=p.sentence
 $('#cap').textContent=`${S.title}, ${at+1}쪽 / ${n}쪽`}
@@ -55,7 +59,7 @@ def book_view(s):
             {"page": 0, "sentence": "작가들이 이야기를 쓰고 있어요.", "picture": "", "characters": [],
              "place": "마을", "time": "밤", "mood": "슬픔"}]}
     data = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
-    page = BOOK % (DRAW_CSS[0], DRAW_CSS[1], data, DRAW_JS)
+    page = BOOK % (DRAW_CSS[0], DRAW_CSS[1], ART, data, DRAW_JS)
     # sandbox: 그림 상자 안의 코드는 바깥 화면(암호 칸)에 손댈 수 없다
     return f'<div class="bookbox"><iframe class="storybook" title="그림동화" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" srcdoc="{escape(page)}"></iframe></div>'
 

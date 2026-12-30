@@ -114,6 +114,11 @@ def health():
     return {"ok": True}
 
 
+@app.get("/art.webp")
+def art():
+    return FileResponse(HERE / "public/art.webp", media_type="image/webp")
+
+
 @app.get("/")
 def home():
     return FileResponse(HERE / "public/index.html")
