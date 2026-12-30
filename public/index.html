@@ -218,6 +218,18 @@ function scene(p,o){
   ${t&&t.whole?many(22,i=>`<rect class="twinkle" style="animation-delay:-${rnd(i)*3}s" x="${210+i*36}" y="${150+rnd(i+30)*190}" width="13" height="13" rx="3" fill="${['#ffd04a','#e5533d','#7fe0d0','#fff'][i%4]}"/>`):''}
   ${t?t.whole?hero(o,p.mood,caseOf(o.story)):capHero(o,p.mood,t.onSwitch):hero(o,p.mood)}</svg>`
 }
+/* 책 뒤의 카드: 이야기 속 짝을 실제 제품으로 맞춰 본 예시 (data/stories.json의 build) */
+const cardLine=o=>`${o.hero}${/[가-힣]$/.test(o.hero)&&(o.hero.charCodeAt(o.hero.length-1)-44032)%28?'을':'를'} 진짜로 만든다면?`
+const CARD_NOTE='이야기에 어울리는 조합 예시예요. 실제로 살 때는 서로 맞는지 꼭 확인하세요.'
+function buildCard(o){
+  const b=o.build, T=(y,t,size,fill)=>`<text y="${y}" text-anchor="middle" font-family="Jua" font-size="${size}" fill="${fill}">${esc(t)}</text>`
+  const small=(g)=>`<g transform="translate(0 232) scale(.6) translate(-600 -432)">${g}</g>`
+  const box=(x,art,top,l1,l2,url)=>{const body=`<rect x="-120" y="88" width="240" height="408" rx="24" fill="#fff"/><rect x="-104" y="104" width="208" height="222" rx="16" fill="#e4f1f7"/>${art}${T(362,top,24,'#5b688c')}${T(398,l1,25,'#1d2a4d')}${T(430,l2,25,'#1d2a4d')}`
+    return `<g transform="translate(${x} 0)">${body}${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(l1+' '+l2)} 제품 보기">${`<rect x="-62" y="448" width="124" height="36" rx="10" fill="#ffd04a"/>`}${T(473,'제품 보기',20,'#1d2a4d')}</a>`:''}</g>`}
+  const plus=x=>`<text x="${x}" y="235" text-anchor="middle" font-family="Jua" font-size="54" fill="#1d2a4d">+</text>`
+  return `<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" role="group" aria-label="${esc(cardLine(o))}"><rect width="1200" height="600" fill="#a9d3e6"/>${many(26,i=>`<rect class="twinkle" style="animation-delay:-${rnd(i)*3}s" x="${i*47}" y="${i%2?rnd(i)*70:515+rnd(i)*70}" width="13" height="13" rx="3" fill="${['#ffd04a','#e5533d','#fff','#6a57c8'][i%4]}"/>`)}
+  ${box(330,small(capHero(o,'기쁨',false)),o.hero,b.keycap,'','')}${box(600,`<g transform="translate(0 236) scale(.78)">${mateArt(b.switch.friend,o,true)}</g>`,b.switch.friend,b.switch.maker,b.switch.product,b.switch.url)}${box(870,`<g transform="translate(0 236) scale(.68)">${mateArt(b.case.friend,o,true)}</g>`,b.case.friend,b.case.maker,b.case.product,b.case.url)}${plus(465)}${plus(735)}</svg>`
+}
 let ac
 function tap(){ // 키보드 소리: 짧은 '도곡' 두 번. 재질에 따라 높이가 다르다
   const look=S?.order?.look||'', hi=/도자기/.test(look)?1.7:/PBT/i.test(look)?.75:1
@@ -259,7 +271,8 @@ async function readBook(show,pages){
     await pause(700); if(!on())return
     if(at>=pages().length-1)break
   }
-  tap(); stopReading()
+  tap(); await pause(1800); if(!on())return
+  stopReading(); if(S.order.build){at=pages().length;show();enter()}
 }
 
 /* ---------- 화면 ---------- */
@@ -270,11 +283,12 @@ function pageAt(i){
   const d=newest(i+1); return {page:i+1,sentence:d?.sentence||'작가가 쓰고 있어요',picture:d?.picture||'',characters:d?.characters||[],place:sc.place,time:sc.time,mood:d?.mood||'평온'}
 }
 function drawBook(){
-  const p=pageAt(at), n=S.order.pages
+  const p=pageAt(at), n=S.order.pages, card=S.book&&S.order.build?1:0
+  $('#prev').disabled=at===0; $('#next').disabled=at>=n-1+card; $('#read').disabled=!S.book
+  if(card&&at===n){$('#pic').innerHTML=buildCard(S.order);$('#line').textContent=cardLine(S.order);$('#cap').textContent=CARD_NOTE;return}
   $('#pic').innerHTML=scene(p||{place:'마을',time:'밤',mood:'슬픔',characters:[],picture:'코디네이터가 이야기를 나누는 중'},S.order)
   $('#line').textContent=p?p.sentence:'코디네이터가 이야기를 나누고 있어요'
   $('#cap').textContent=(S.plan?S.plan.title+', ':'')+`${at+1}쪽 / ${n}쪽`
-  $('#prev').disabled=at===0; $('#next').disabled=at>=n-1; $('#read').disabled=!S.book
 }
 function drawTeam(){
   const tasks=S.log.map(l=>({name:l.who,start:l.start,end:l.end,c:'lead2'})), byPage={}

@@ -99,6 +99,9 @@ def start():
     orders = [o for f in ("stories", "inputs") for o in json.loads((HERE / f"data/{f}.json").read_text(encoding="utf-8"))]
     books, file = HERE / "output/books.json", HERE / "output/runs.json"
     saved = json.loads(books.read_text(encoding="utf-8")) if books.exists() else {}
+    for o in orders:  # 제품 조합(build)은 책을 다시 만들지 않고도 stories.json에서 바꿀 수 있다
+        if o["id"] in saved:
+            saved[o["id"]]["order"] = o
     if file.exists():
         for r in json.loads(file.read_text(encoding="utf-8")):
             if r["who"] == "팀":

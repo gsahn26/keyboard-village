@@ -6,7 +6,22 @@
     "look": "파란 꽃무늬가 있는 하얀 도자기 키캡 하나",
     "sound": "도곡도곡",
     "story": "혼자라 소리를 잃은 키캡이 안 맞는 스위치 뻣뻣이를 지나, 딱 맞는 묵직한 스위치 쿵이를 만나고, 포근한 나무 하우징 솔이까지 찾아 한 몸이 되어 소리를 되찾는다",
-    "pages": 6
+    "pages": 6,
+    "build": {
+      "keycap": "도자기 키캡",
+      "switch": {
+        "friend": "쿵이",
+        "maker": "Gateron",
+        "product": "Oil King",
+        "url": "https://www.gateron.com/products/gateron-oil-king"
+      },
+      "case": {
+        "friend": "솔이",
+        "maker": "Datamancer",
+        "product": "60% 원목 케이스",
+        "url": "https://datamancer.com/product/clamshell-60-hardwood-case-gh60/"
+      }
+    }
   },
   {
     "id": "samurai",
@@ -15,7 +30,22 @@
     "look": "매끈하게 빛나는 블루 사무라이 ABS 키캡 하나",
     "sound": "찰칵찰칵",
     "story": "혼자라 소리를 잃은 키캡이 안 맞는 스위치 헐렁이를 지나, 딱 맞는 쫀득한 스위치 탱글이를 만나고, 튼튼한 알루미늄 하우징 단단이까지 찾아 한 몸이 되어 소리를 되찾는다",
-    "pages": 6
+    "pages": 6,
+    "build": {
+      "keycap": "ABS 키캡",
+      "switch": {
+        "friend": "탱글이",
+        "maker": "Gateron",
+        "product": "Milky Yellow Pro",
+        "url": "https://www.gateron.com/products/gateron-milky-yellow-pro-switch-set"
+      },
+      "case": {
+        "friend": "단단이",
+        "maker": "KBDfans",
+        "product": "Tofu60 알루미늄",
+        "url": "https://kbdfans.com/products/tofu60-redux-kit-1"
+      }
+    }
   },
   {
     "id": "pbt",
@@ -24,6 +54,21 @@
     "look": "일본어 글자가 새겨진 보송한 PBT 키캡 하나",
     "sound": "사각사각",
     "story": "혼자라 소리를 잃은 키캡이 안 맞는 스위치 시끌이를 지나, 딱 맞는 조용한 스위치 살랑이를 만나고, 속이 비치는 투명 하우징 맑음이까지 찾아 한 몸이 되어 소리를 되찾는다",
-    "pages": 6
+    "pages": 6,
+    "build": {
+      "keycap": "PBT 키캡",
+      "switch": {
+        "friend": "살랑이",
+        "maker": "Haimu",
+        "product": "Heartbeat 저소음",
+        "url": "https://cannonkeys.com/products/haimu-heartbeat-silent-linear-switch"
+      },
+      "case": {
+        "friend": "맑음이",
+        "maker": "KBDfans",
+        "product": "Tofu60 아크릴",
+        "url": "https://us.maxgaming.com/us/cases/tofu60-redux-acrylic"
+      }
+    }
   }
 ]

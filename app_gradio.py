@@ -38,8 +38,10 @@ button:disabled{opacity:.45;cursor:default}%s #book{margin:0;box-shadow:none}
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const S=%s; let at=0
 %s
-function draw(){const p=S.pages[at],n=S.pages.length;$('#pic').innerHTML=scene(p,S.order);$('#line').textContent=p.sentence
-$('#cap').textContent=`${S.title}, ${at+1}쪽 / ${n}쪽`;$('#prev').disabled=at===0;$('#next').disabled=at===n-1}
+function draw(){const p=S.pages[at],n=S.pages.length,card=S.order.build?1:0;$('#prev').disabled=at===0;$('#next').disabled=at===n-1+card
+if(at===n){$('#pic').innerHTML=buildCard(S.order);$('#line').textContent=cardLine(S.order);$('#cap').textContent=CARD_NOTE;return}
+$('#pic').innerHTML=scene(p,S.order);$('#line').textContent=p.sentence
+$('#cap').textContent=`${S.title}, ${at+1}쪽 / ${n}쪽`}
 $('#prev').onclick=()=>{stopReading();at--;draw();enter()};$('#next').onclick=()=>{stopReading();at++;draw();enter()}
 $('#read').onclick=()=>readBook(draw,()=>S.pages);$('#read').parentNode.hidden=!S.pages[0].page;draw();enter()
 </script>"""
@@ -55,7 +57,7 @@ def book_view(s):
     data = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     page = BOOK % (DRAW_CSS[0], DRAW_CSS[1], data, DRAW_JS)
     # sandbox: 그림 상자 안의 코드는 바깥 화면(암호 칸)에 손댈 수 없다
-    return f'<div class="bookbox"><iframe class="storybook" title="그림동화" sandbox="allow-scripts" srcdoc="{escape(page)}"></iframe></div>'
+    return f'<div class="bookbox"><iframe class="storybook" title="그림동화" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" srcdoc="{escape(page)}"></iframe></div>'
 
 
 def time_view(s):
@@ -172,7 +174,7 @@ def show_saved(book_id):
 
 
 with gr.Blocks(title="소리를 잃어버린 키보드 마을") as demo:
-    gr.Markdown("# 소리를 잃어버린 키보드 마을\n주인공과 이야기를 적으면 코디네이터가 장면을 나누고, 작가들이 한 쪽씩 동시에 써서 그림동화 한 권을 만들어요.")
+    gr.Markdown("# 소리를 잃어버린 키보드 마을\n주인공과 이야기를 적으면 코디네이터가 장면을 나누고, 작가들이 한 쪽씩 동시에 써서 그림동화 한 권을 만들어요. 키캡 이야기 세 권의 끝에는 실제 제품으로 맞춰 본 조합 카드가 있어요.")
     with gr.Row():
         with gr.Column(scale=1, min_width=300):
             pick = gr.Radio([(o.get("label") or f"{o['hero']}의 {o['pages']}쪽 동화", o["id"]) for o in ORDERS if o["id"] in SAVED],

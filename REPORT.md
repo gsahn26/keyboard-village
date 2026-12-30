@@ -136,7 +136,7 @@ graph LR
 
 ![Gradio 화면](output/screen-4-gradio.jpg)
 
-**비교 실험 뒤에 더한 이야기:** 도자기, 블루 사무라이 ABS, PBT 일본어 키캡이 저마다 맞는 스위치와 하우징을 찾아 키보드 한 대가 되는 이야기 세 권이다([data/stories.json](data/stories.json), [make_books.py](make_books.py)). 팀 코드(`graph.py`)는 고치지 않고 입력과 그림만 더했다. 위 4번의 비교 수치에는 들어 있지 않다.
+**비교 실험 뒤에 더한 이야기:** 도자기, 블루 사무라이 ABS, PBT 일본어 키캡이 저마다 맞는 스위치와 하우징을 찾아 키보드 한 대가 되는 이야기 세 권이다([data/stories.json](data/stories.json), [make_books.py](make_books.py)). 팀 코드(`graph.py`)는 고치지 않고 입력과 그림만 더했다. 위 4번의 비교 수치에는 들어 있지 않다. 책 끝의 "진짜로 만든다면?" 카드에 나오는 실제 스위치와 하우징은 모델이 지은 것이 아니라 직접 찾아 적은 것이며, 서로 맞는지는 끼워 보지 않은 조합 예시다.
 
 ![스위치와 하우징을 찾아 완성된 찰진이](output/screen-5-keycap.jpg)
 
